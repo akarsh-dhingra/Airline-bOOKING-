@@ -120,13 +120,3 @@ The seat endpoint requires a positive integer quantity and a JSON boolean. It re
 | [Controllers](src/controllers) and [services](src/services) | Map HTTP fields to operations, build search filters, and format responses. |
 | [Flight repository](src/repositories/flight-repository.js) | Joins flight search results and performs the transactional seat adjustment. |
 | [Models](src/models) | Define the five entities and their associations. Flight airport references point to `Airport.code`. |
-
-## Improvements
-
-| Current behavior | Proposed improvement |
-| --- | --- |
-| The airport migrations declare `cityId` twice. Sample flights and seats reference airplane IDs 17–19. | Make migrations replayable from an empty database and resolve seed relationships using inserted records. Verify the full bootstrap in CI. |
-| `tripDate` compares departure time to midnight UTC. | Define the search day explicitly and query from its start up to the next day, so morning and evening departures appear. |
-| Seat decrements recheck availability under a row lock. Seat returns accept a quantity without tying it to a reservation. The booking service's expiry job only updates its own table. | Give each inventory adjustment a reservation reference, make release safe to retry, and have the expiry worker return held seats. Test simultaneous bookings for the final seat and repeated releases. |
-| Flight creation accepts a caller-supplied seat count independently of airplane capacity. | Validate the initial seat allocation against the assigned airplane and preserve that allocation as an upper bound for seat returns. |
-| Catalog deletion and inventory adjustment routes are accessible without authentication. The test script is a placeholder. | Restrict catalog writes to administrators and seat adjustments to the booking service. Add integration tests for route filtering, permissions, and seat contention. |
